@@ -571,6 +571,17 @@ function getWatermarkTarget() {
   const page = document.querySelector(".site-page.is-active");
 
   if (page?.hasAttribute("data-p3d-page")) {
+    const p3dScrollView = page.querySelector("[data-p3d-scroll]:not([hidden])");
+
+    if (p3dScrollView) {
+      // 세로 스크롤형: 화면 가운데 높이에 걸친 사진
+      const middle = headerHeight + (window.innerHeight - headerHeight) / 2;
+      return Array.from(p3dScrollView.querySelectorAll("img")).find((image) => {
+        const rect = image.getBoundingClientRect();
+        return rect.width > 0 && rect.top <= middle && rect.bottom >= middle;
+      }) || null;
+    }
+
     const p3dDetail = page.querySelector("[data-p3d-detail]:not([hidden])");
     return p3dDetail ? p3dDetail.querySelector("[data-p3d-main]") : null;
   }
@@ -836,7 +847,194 @@ if (p3dPage) {
     p3dRestart();
   }
 
+  // 세로 스크롤형 상세: data-sections="파트명::a.jpg|b.jpg;;파트명::c.jpg"
+  const p3dScroll = p3dPage.querySelector("[data-p3d-scroll]");
+  const p3dScrollParts = p3dPage.querySelector("[data-p3d-scroll-parts]");
+  const p3dScrollToc = p3dPage.querySelector("[data-p3d-scroll-toc]");
+  const p3dScrollCover = p3dPage.querySelector("[data-p3d-scroll-cover]");
+  // 도면·평면 이미지는 항상 한 줄 전체로 크게
+  const isDrawing = (path) => /(평면|도면|panel|패널)/i.test(path);
+
+  // 배치 패턴(styles.css의 .p3d-l-* 참고): 큰 장+작은 장 / 가운데 한 장 / 엇갈린 두 장
+  // 두 장 줄의 위치(styles.css의 .p3d-row-* 참고)와 줄 사이 간격(px) 목록
+  const p3dPairLayouts = ["pair-full", "pair-right", "pair-full", "pair-left"];
+  const p3dRowGaps = [64, 150, 96, 210, 40, 128, 176, 80];
+  let p3dSliderTimers = [];
+  const p3dSliderDelay = 2000;
+
+  // 한 구역 안에서 여러 장이 자동으로 바뀌고(2초), 클릭하면 다음 장
+  function p3dBuildSlider(images) {
+    const slider = document.createElement("div");
+    const counter = document.createElement("span");
+    let current = 0;
+
+    slider.className = "p3d-slider";
+    counter.className = "p3d-slider-count";
+    images.forEach((image, index) => image.classList.toggle("is-shown", index === 0));
+    images[0].loading = "eager";
+
+    const show = (index) => {
+      current = (index + images.length) % images.length;
+      images.forEach((image, imageIndex) => image.classList.toggle("is-shown", imageIndex === current));
+      counter.textContent = `${pad(current + 1)} / ${pad(images.length)}`;
+    };
+    let timer = setInterval(() => show(current + 1), p3dSliderDelay);
+    p3dSliderTimers.push(() => clearInterval(timer));
+
+    slider.addEventListener("click", (event) => {
+      const rect = slider.getBoundingClientRect();
+      show(current + (event.clientX < rect.left + rect.width / 3 ? -1 : 1));
+      clearInterval(timer);
+      timer = setInterval(() => show(current + 1), p3dSliderDelay);
+    });
+
+    slider.append(...images, counter);
+    show(0);
+    return slider;
+  }
+
+  function p3dStopSliders() {
+    p3dSliderTimers.forEach((stop) => stop());
+    p3dSliderTimers = [];
+  }
+
+  function p3dOpenScroll(card) {
+    p3dStopSliders();
+    const base = card.dataset.base || "";
+    const parts = (card.dataset.sections || "")
+      .split(";;")
+      .map((chunk) => {
+        const [label, list = "", mode = ""] = chunk.split("::");
+        // 파일명 끝에 * 가 붙은 사진은 크게(한 줄 전체)
+        const names = list.split("|").map((name) => name.trim()).filter(Boolean);
+        return {
+          label: label.trim(),
+          mode: mode.trim(),
+          images: names.map((name) => base + name.replace(/\*$/, "")),
+          wide: new Set(names.filter((name) => name.endsWith("*")).map((name) => base + name.slice(0, -1))),
+        };
+      })
+      .filter((part) => part.images.length);
+
+    p3dScroll.querySelector("[data-p3d-scroll-title]").textContent = card.dataset.title || "";
+    p3dScroll.querySelector("[data-p3d-scroll-meta]").textContent = card.dataset.meta || "";
+
+    // 대표 사진: 목록 카드 썸네일의 큰 사본
+    const cover = card.querySelector("img")?.getAttribute("src") || parts[0]?.images[0] || "";
+    p3dScrollCover.src = cover.replace("/thumb/", "/web/");
+    p3dScrollCover.alt = `${card.dataset.title || "Project"} main`;
+
+    const sections = parts.map((part, partIndex) => {
+      const section = document.createElement("section");
+      const label = document.createElement("div");
+      const grid = document.createElement("div");
+      const number = pad(partIndex + 1);
+
+      section.className = "p3d-part";
+      section.id = `p3d-part-${number}`;
+      label.className = "p3d-part-label";
+      label.innerHTML = `<span class="p3d-part-num">${number}</span><h3></h3><span class="p3d-part-count">${pad(part.images.length)} IMAGES</span>`;
+      label.querySelector("h3").textContent = part.label;
+
+      const makeImage = (path, index) => {
+        const image = document.createElement("img");
+        image.src = path;
+        image.alt = `${part.label} ${index + 1}`;
+        image.loading = "lazy";
+        image.decoding = "async";
+        return image;
+      };
+
+      if (part.mode === "slide") {
+        section.append(label, p3dBuildSlider(part.images.map(makeImage)));
+        return section;
+      }
+
+      // 단정한 줄 배치: 같은 크기 두 장씩 한 줄, 지정한 큰 사진은 좌우 끝까지.
+      // 줄 사이 간격만 들쭉날쭉하게
+      grid.className = "p3d-part-images";
+      const rows = [];
+      let pair = [];
+      const flushPair = () => {
+        if (pair.length) {
+          rows.push({ type: pair.length === 2 ? "pair" : "single", items: pair });
+        }
+        pair = [];
+      };
+
+      part.images.forEach((path, index) => {
+        const figure = document.createElement("figure");
+        figure.append(makeImage(path, index));
+
+        if (part.wide.has(path) || isDrawing(path)) {
+          flushPair();
+          rows.push({ type: "wide", items: [figure] });
+        } else {
+          pair.push(figure);
+          if (pair.length === 2) {
+            flushPair();
+          }
+        }
+      });
+      flushPair();
+
+      // 첫 줄이 두 장이면 파트 제목을 그 왼쪽에, 아니면 제목을 위에 따로
+      const labelBeside = rows[0]?.type === "pair" || rows[0]?.type === "single";
+      label.classList.add(labelBeside ? "is-beside" : "is-above");
+      grid.append(label);
+
+      let pairCount = 0;
+      rows.forEach((row, rowIndex) => {
+        let layout = row.type;
+
+        if (row.type === "pair") {
+          layout = rowIndex === 0 && labelBeside ? "pair-right" : p3dPairLayouts[pairCount % p3dPairLayouts.length];
+          pairCount += 1;
+        } else if (row.type === "single" && rowIndex === 0) {
+          layout = "single-beside";
+        }
+
+        const gap = rowIndex === 0 ? 0 : p3dRowGaps[(rowIndex + partIndex * 3) % p3dRowGaps.length];
+
+        row.items.forEach((figure, itemIndex) => {
+          figure.className = `p3d-row-${layout} p3d-slot-${itemIndex + 1}`;
+          figure.style.setProperty("--row-gap", gap);
+          grid.append(figure);
+        });
+      });
+
+      section.append(grid);
+      return section;
+    });
+
+    p3dScrollParts.replaceChildren(...sections);
+    p3dScrollToc.replaceChildren(...parts.map((part, partIndex) => {
+      const item = document.createElement("li");
+      const link = document.createElement("button");
+      link.type = "button";
+      link.className = "p3d-text-button";
+      link.textContent = `${pad(partIndex + 1)} ${part.label}`;
+      link.addEventListener("click", () => sections[partIndex].scrollIntoView({ behavior: "smooth" }));
+      item.append(link);
+      return item;
+    }));
+
+    p3dIndex.hidden = true;
+    p3dDetail.hidden = true;
+    p3dScroll.hidden = false;
+    window.scrollTo(0, 0);
+  }
+
   function p3dOpen(card) {
+    p3dStop();
+
+    if (card.dataset.layout === "scroll") {
+      p3dCard = card;
+      p3dOpenScroll(card);
+      return;
+    }
+
+    p3dScroll.hidden = true;
     p3dCard = card;
     p3dImages = (card.dataset.images || "")
       .split("|")
@@ -873,7 +1071,9 @@ if (p3dPage) {
 
   function p3dClose() {
     p3dStop();
+    p3dStopSliders();
     p3dDetail.hidden = true;
+    p3dScroll.hidden = true;
     p3dIndex.hidden = false;
     window.scrollTo(0, 0);
   }
@@ -883,14 +1083,29 @@ if (p3dPage) {
   p3dPage.querySelector("[data-p3d-prev]").addEventListener("click", () => p3dGo(-1));
   p3dPage.querySelector("[data-p3d-next]").addEventListener("click", () => p3dGo(1));
 
-  p3dNextProject.hidden = p3dCards.length < 2;
-  p3dNextProject.addEventListener("click", () => {
+  const p3dOpenNext = () => {
     const index = p3dCards.indexOf(p3dCard);
     p3dOpen(p3dCards[(index + 1) % p3dCards.length]);
-  });
+  };
+  const p3dScrollNext = p3dPage.querySelector("[data-p3d-scroll-next]");
+
+  p3dNextProject.hidden = p3dCards.length < 2;
+  p3dScrollNext.hidden = p3dCards.length < 2;
+  p3dNextProject.addEventListener("click", p3dOpenNext);
+  p3dScrollNext.addEventListener("click", p3dOpenNext);
+  p3dPage.querySelector("[data-p3d-scroll-back]").addEventListener("click", p3dClose);
 
   document.addEventListener("keydown", (event) => {
-    if (p3dDetail.hidden || !p3dPage.classList.contains("is-active")) {
+    if (!p3dPage.classList.contains("is-active")) {
+      return;
+    }
+
+    if (!p3dScroll.hidden && event.key === "Escape") {
+      p3dClose();
+      return;
+    }
+
+    if (p3dDetail.hidden) {
       return;
     }
 
@@ -906,51 +1121,3 @@ if (p3dPage) {
   // 다른 페이지로 가거나 메뉴에서 3D PROJECT를 다시 누르면 목록으로
   portfolioControllers.set(p3dPage.dataset.page, { closeDetail: p3dClose });
 }
-
-// ABOUT 자격증 흐름: 사진이 작아져도 끊김 없도록, 화면 폭을 채울 만큼 복제본을 채움
-// (트랙 = [묶음][같은 묶음] 구조, 애니메이션은 -50% 이동)
-const certificateTrack = document.querySelector(".resume-certificate-track");
-
-function fillCertificateTrack() {
-  if (!certificateTrack) {
-    return;
-  }
-
-  const marquee = certificateTrack.parentElement;
-  const originals = Array.from(certificateTrack.children)
-    .filter((item) => !item.hasAttribute("aria-hidden"));
-
-  certificateTrack.querySelectorAll("[aria-hidden='true']").forEach((item) => item.remove());
-
-  const setWidth = certificateTrack.scrollWidth;
-
-  if (!setWidth || !marquee.clientWidth) {
-    return;
-  }
-
-  // 한 묶음이 화면 폭 이상이 되도록 원본 세트를 몇 번 반복할지
-  const repeats = Math.max(1, Math.ceil(marquee.clientWidth / setWidth));
-  const total = repeats * 2 - 1;
-
-  for (let round = 0; round < total; round += 1) {
-    originals.forEach((item) => {
-      const clone = item.cloneNode(true);
-      clone.setAttribute("aria-hidden", "true");
-      clone.querySelector("img")?.setAttribute("alt", "");
-      certificateTrack.append(clone);
-    });
-  }
-}
-
-let certificateResizeTimer = null;
-window.addEventListener("resize", () => {
-  clearTimeout(certificateResizeTimer);
-  certificateResizeTimer = setTimeout(fillCertificateTrack, 200);
-});
-
-// ABOUT 페이지가 처음 열릴 때(숨김 상태에선 폭이 0이라) 다시 계산
-new MutationObserver(fillCertificateTrack).observe(document.querySelector("#about"), {
-  attributes: true,
-  attributeFilter: ["class"],
-});
-fillCertificateTrack();
