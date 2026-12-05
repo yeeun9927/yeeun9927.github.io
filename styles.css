@@ -1691,8 +1691,8 @@ h2 {
 }
 
 .p3d-card[data-title="THE MAGU"] .p3d-thumb img {
-  filter: grayscale(1) contrast(1.05);
-  scale: 1.45;
+  filter: grayscale(1) brightness(0.9) contrast(1.28);
+  scale: 1.28;
   transform-origin: 48.5% 56%;
 }
 
