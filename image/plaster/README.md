@@ -23,3 +23,5 @@ Lightweight copies (JPEG, generated from the originals):
 - Originals (`*.png`) are used only in the project detail page.
 
 When adding a new project, also add its `thumb/` and `preview/` JPEGs.
+
+- full/: 상세페이지용. 원본 PNG와 같은 해상도의 JPEG(품질 90). 원본 PNG(8~22MB) 대신 사용해 로딩을 가볍게 함

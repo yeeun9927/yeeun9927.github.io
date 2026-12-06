@@ -39,9 +39,11 @@ portfolioPages.forEach((page) => {
   const indexView = page.querySelector("[data-index-view]");
   const detailView = page.querySelector("[data-detail-view]");
   const detailBack = page.querySelector("[data-detail-back]");
-  const detailNumber = page.querySelector("[data-detail-number]");
-  const detailTitle = page.querySelector("[data-detail-title]");
-  const detailDescription = page.querySelector("[data-detail-description]");
+  // 상세페이지 안에서만 찾기: 목록 카드도 같은 data-detail-* 속성을 갖고 있어서
+  // page 전체에서 찾으면 첫 번째 카드(01)를 잘못 집어 내용을 덮어씀
+  const detailNumber = detailView?.querySelector("[data-detail-number]");
+  const detailTitle = detailView?.querySelector("[data-detail-title]");
+  const detailDescription = detailView?.querySelector("[data-detail-description]");
   const carousel = page.querySelector("[data-auto-carousel]");
   const carouselTrack = carousel?.querySelector(".carousel-track");
   let carouselSlides = carousel
@@ -320,20 +322,13 @@ portfolioPages.forEach((page) => {
       previewImage.src = imagePath;
     }
 
-    try {
-      if (typeof previewImage.decode === "function") {
-        await previewImage.decode();
-      } else if (!previewImage.complete) {
-        await new Promise((resolve, reject) => {
-          previewImage.addEventListener("load", resolve, { once: true });
-          previewImage.addEventListener("error", reject, { once: true });
-        });
-      }
-    } catch {
-      if (requestId === previewRequestId) {
-        showPreviewPlaceholder();
-      }
-      return;
+    // decode()는 숨겨진 이미지에서 브라우저(특히 Safari)에 따라 실패할 수 있어서
+    // 일반 load 이벤트로 기다림
+    if (!previewImage.complete) {
+      await new Promise((resolve) => {
+        previewImage.addEventListener("load", resolve, { once: true });
+        previewImage.addEventListener("error", resolve, { once: true });
+      });
     }
 
     if (requestId === previewRequestId && previewImage.naturalWidth > 0) {
@@ -574,12 +569,8 @@ function getWatermarkTarget() {
     const p3dScrollView = page.querySelector("[data-p3d-scroll]:not([hidden])");
 
     if (p3dScrollView) {
-      // 세로 스크롤형: 화면 가운데 높이에 걸친 사진
-      const middle = headerHeight + (window.innerHeight - headerHeight) / 2;
-      return Array.from(p3dScrollView.querySelectorAll("img")).find((image) => {
-        const rect = image.getBoundingClientRect();
-        return rect.width > 0 && rect.top <= middle && rect.bottom >= middle;
-      }) || null;
+      // 세로 스크롤형: 사진마다 따라다니지 않고 항상 화면 정중앙에 고정
+      return null;
     }
 
     const p3dDetail = page.querySelector("[data-p3d-detail]:not([hidden])");
@@ -619,8 +610,13 @@ function updateWatermark() {
       onArtwork = true;
       x = rect.left + rect.width / 2;
       y = top + (bottom - top) / 2;
-      width = `${Math.min(rect.width * 0.28, Math.max(60, Math.min(window.innerWidth * 0.088, 144)))}px`;
+      width = `${Math.min(rect.width * 0.196, Math.max(42, Math.min(window.innerWidth * 0.0616, 100.8)))}px`;
     }
+  }
+
+  // 사진 가운데에 맞추는 경우가 아니면 조금 위로 (styles.css의 --wm-lift)
+  if (!onArtwork) {
+    y -= parseFloat(getComputedStyle(watermark).getPropertyValue("--wm-lift")) || 0;
   }
 
   watermark.classList.toggle("is-on-artwork", onArtwork);
@@ -741,10 +737,10 @@ function buildHomePile() {
     const title = card.dataset.previewTitle || card.dataset.title || card.textContent.trim();
     const button = document.createElement("button");
     const image = document.createElement("img");
-    const label = document.createElement("span");
 
     button.type = "button";
     button.className = "home-pile-item";
+    button.dataset.title = card.dataset.title || title;
     button.setAttribute("aria-label", `${title} 상세 보기`);
     image.src = path;
     image.alt = "";
@@ -752,15 +748,14 @@ function buildHomePile() {
     image.decoding = "async";
     image.draggable = false;
     image.addEventListener("error", () => button.remove(), { once: true });
-    label.className = "home-pile-label";
-    label.textContent = title;
 
     button.addEventListener("click", () => {
       showPage(pageName);
       card.click();
     });
 
-    button.append(image, label);
+    // HOME 더미는 사진만 (이름표·박스 없음)
+    button.append(image);
     fragment.append(button);
   });
 
@@ -782,7 +777,6 @@ if (p3dPage) {
   const p3dTitle = p3dPage.querySelector("[data-p3d-title]");
   const p3dMeta = p3dPage.querySelector("[data-p3d-meta]");
   const p3dCount = p3dPage.querySelector("[data-p3d-count]");
-  const p3dNextProject = p3dPage.querySelector("[data-p3d-next-project]");
   let p3dImages = [];
   let p3dCurrent = 0;
   let p3dTimer = null;
@@ -852,13 +846,17 @@ if (p3dPage) {
   const p3dScrollParts = p3dPage.querySelector("[data-p3d-scroll-parts]");
   const p3dScrollToc = p3dPage.querySelector("[data-p3d-scroll-toc]");
   const p3dScrollCover = p3dPage.querySelector("[data-p3d-scroll-cover]");
-  // 도면·평면 이미지는 항상 한 줄 전체로 크게
+  // 도면·평면 이미지는 다른 사진과 나란히 두지 않고 따로 한 줄
   const isDrawing = (path) => /(평면|도면|panel|패널)/i.test(path);
 
-  // 배치 패턴(styles.css의 .p3d-l-* 참고): 큰 장+작은 장 / 가운데 한 장 / 엇갈린 두 장
-  // 두 장 줄의 위치(styles.css의 .p3d-row-* 참고)와 줄 사이 간격(px) 목록
-  const p3dPairLayouts = ["pair-full", "pair-right", "pair-full", "pair-left"];
-  const p3dRowGaps = [64, 150, 96, 210, 40, 128, 176, 80];
+  // 줄 사이 간격(px) 목록: 줄마다 다르게
+  const p3dRowGaps = [36, 240, 88, 320, 56, 180, 130, 280, 24, 150];
+  // 줄 흐름 패턴: pair = 두 장 / single-left·single-right = 한 장만 왼쪽·오른쪽
+  const p3dFlows = [
+    ["pair", "single-right", "pair", "single-left", "single-right", "pair", "single-left"],
+    ["single-left", "pair", "single-right", "pair", "pair", "single-left", "single-right"],
+    ["pair", "pair", "single-left", "single-right", "pair", "single-right", "single-left"],
+  ];
   let p3dSliderTimers = [];
   const p3dSliderDelay = 2000;
 
@@ -905,13 +903,15 @@ if (p3dPage) {
       .split(";;")
       .map((chunk) => {
         const [label, list = "", mode = ""] = chunk.split("::");
-        // 파일명 끝에 * 가 붙은 사진은 크게(한 줄 전체)
+        // 파일명 끝 표시: * = 크게(좌우 끝까지), # = 평면도(따로 한 줄)
         const names = list.split("|").map((name) => name.trim()).filter(Boolean);
+        const marked = (mark) => new Set(names.filter((name) => name.endsWith(mark)).map((name) => base + name.slice(0, -1)));
         return {
           label: label.trim(),
           mode: mode.trim(),
-          images: names.map((name) => base + name.replace(/\*$/, "")),
-          wide: new Set(names.filter((name) => name.endsWith("*")).map((name) => base + name.slice(0, -1))),
+          images: names.map((name) => base + name.replace(/[*#]$/, "")),
+          wide: marked("*"),
+          plans: marked("#"),
         };
       })
       .filter((part) => part.images.length);
@@ -950,59 +950,69 @@ if (p3dPage) {
         return section;
       }
 
-      // 단정한 줄 배치: 같은 크기 두 장씩 한 줄, 지정한 큰 사진은 좌우 끝까지.
-      // 줄 사이 간격만 들쭉날쭉하게
+      // 줄 배치: 두 장 줄(반씩) / 한 장 줄(왼쪽 또는 오른쪽)을 섞어서.
+      // 지정한 큰 사진(*)은 좌우 끝까지, 평면도·도면은 따로 크게. 줄 사이 간격은 들쭉날쭉
       grid.className = "p3d-part-images";
       const rows = [];
-      let pair = [];
-      const flushPair = () => {
-        if (pair.length) {
-          rows.push({ type: pair.length === 2 ? "pair" : "single", items: pair });
+      // 사진이 몇 장 안 되는 파트는 크게 넣지 않음: 두 장씩, 남는 한 장도 화면 반 크기
+      const normalCount = part.images.filter((path) => !part.wide.has(path) && !part.plans.has(path) && !isDrawing(path)).length;
+      const isFew = normalCount <= 3;
+      section.classList.toggle("is-few", isFew);
+      const flow = isFew ? ["pair"] : p3dFlows[partIndex % p3dFlows.length];
+      let step = partIndex;
+      let waiting = [];
+      let lastSide = partIndex % 2 ? "single-left" : "single-right";
+
+      const nextSingle = () => {
+        lastSide = lastSide === "single-left" ? "single-right" : "single-left";
+        return lastSide;
+      };
+      // 모아둔 사진을 흐름 패턴대로 줄로 나눔 (남은 한 장은 왼쪽/오른쪽 한 장 줄)
+      const flushWaiting = () => {
+        while (waiting.length) {
+          const kind = flow[step % flow.length];
+          step += 1;
+          if (kind === "pair" && waiting.length >= 2) {
+            rows.push({ type: "pair-full", items: waiting.splice(0, 2) });
+          } else {
+            rows.push({ type: kind === "pair" ? nextSingle() : (lastSide = kind), items: waiting.splice(0, 1) });
+          }
         }
-        pair = [];
       };
 
       part.images.forEach((path, index) => {
         const figure = document.createElement("figure");
         figure.append(makeImage(path, index));
 
-        if (part.wide.has(path) || isDrawing(path)) {
-          flushPair();
+        if (part.wide.has(path)) {
+          flushWaiting();
           rows.push({ type: "wide", items: [figure] });
+        } else if (part.plans.has(path)) {
+          // # 표시 평면도(THE MAGU): 따로 한 줄, 크기는 일반 사진과 같게
+          flushWaiting();
+          rows.push({ type: "plan-normal", items: [figure] });
+        } else if (isDrawing(path)) {
+          // 도면 시트(시소소): 따로 한 줄, 크게
+          flushWaiting();
+          rows.push({ type: "plan", items: [figure] });
         } else {
-          pair.push(figure);
-          if (pair.length === 2) {
-            flushPair();
-          }
+          waiting.push(figure);
         }
       });
-      flushPair();
+      flushWaiting();
 
-      // 첫 줄이 두 장이면 파트 제목을 그 왼쪽에, 아니면 제목을 위에 따로
-      const labelBeside = rows[0]?.type === "pair" || rows[0]?.type === "single";
-      label.classList.add(labelBeside ? "is-beside" : "is-above");
+      label.classList.add("is-above");
       grid.append(label);
 
-      let pairCount = 0;
       rows.forEach((row, rowIndex) => {
-        let layout = row.type;
-
-        if (row.type === "pair") {
-          layout = rowIndex === 0 && labelBeside ? "pair-right" : p3dPairLayouts[pairCount % p3dPairLayouts.length];
-          pairCount += 1;
-        } else if (row.type === "single" && rowIndex === 0) {
-          layout = "single-beside";
-        }
-
-        const gap = rowIndex === 0 ? 0 : p3dRowGaps[(rowIndex + partIndex * 3) % p3dRowGaps.length];
+        const gap = rowIndex === 0 ? 0 : p3dRowGaps[(rowIndex * 3 + partIndex * 5) % p3dRowGaps.length];
 
         row.items.forEach((figure, itemIndex) => {
-          figure.className = `p3d-row-${layout} p3d-slot-${itemIndex + 1}`;
+          figure.className = `p3d-row-${row.type} p3d-slot-${itemIndex + 1}`;
           figure.style.setProperty("--row-gap", gap);
           grid.append(figure);
         });
       });
-
       section.append(grid);
       return section;
     });
@@ -1083,16 +1093,6 @@ if (p3dPage) {
   p3dPage.querySelector("[data-p3d-prev]").addEventListener("click", () => p3dGo(-1));
   p3dPage.querySelector("[data-p3d-next]").addEventListener("click", () => p3dGo(1));
 
-  const p3dOpenNext = () => {
-    const index = p3dCards.indexOf(p3dCard);
-    p3dOpen(p3dCards[(index + 1) % p3dCards.length]);
-  };
-  const p3dScrollNext = p3dPage.querySelector("[data-p3d-scroll-next]");
-
-  p3dNextProject.hidden = p3dCards.length < 2;
-  p3dScrollNext.hidden = p3dCards.length < 2;
-  p3dNextProject.addEventListener("click", p3dOpenNext);
-  p3dScrollNext.addEventListener("click", p3dOpenNext);
   p3dPage.querySelector("[data-p3d-scroll-back]").addEventListener("click", p3dClose);
 
   document.addEventListener("keydown", (event) => {

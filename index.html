@@ -7,6 +7,17 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
+    <!-- 메인 사진 톤: 흑백 + 중간 밝기만 끌어올림(밝은 부분은 날아가지 않게) -->
+    <svg class="tone-filters" width="0" height="0" aria-hidden="true" focusable="false">
+      <filter id="tone-lift" color-interpolation-filters="sRGB">
+        <feColorMatrix type="saturate" values="0" />
+        <feComponentTransfer>
+          <feFuncR type="gamma" amplitude="1" exponent="0.72" offset="0" />
+          <feFuncG type="gamma" amplitude="1" exponent="0.72" offset="0" />
+          <feFuncB type="gamma" amplitude="1" exponent="0.72" offset="0" />
+        </feComponentTransfer>
+      </filter>
+    </svg>
     <canvas class="cursor-grid" aria-hidden="true"></canvas>
     <div class="site-watermark" aria-hidden="true"><img src="image/main/9gu9g9g9g.png" alt="" draggable="false" /></div>
 
@@ -52,42 +63,42 @@
           <section class="resume-education" aria-labelledby="resume-education-title">
             <h2 class="resume-heading" id="resume-education-title">EDUCATION</h2>
             <dl class="resume-list">
-              <div><dt>2018</dt><dd>예일디자인고등학교 웹디자인과 졸업</dd></div>
-              <div><dt>2019</dt><dd>건국대학교 디자인대학 입학</dd></div>
               <div><dt>2023</dt><dd>건국대학교 실내디자인전공 졸업</dd></div>
+              <div><dt>2019</dt><dd>건국대학교 디자인대학 입학</dd></div>
+              <div><dt>2018</dt><dd>예일디자인고등학교 웹디자인과 졸업</dd></div>
             </dl>
           </section>
 
           <section class="resume-group" aria-labelledby="resume-license-title">
-              <h2 class="resume-heading" id="resume-license-title">LICENSE PRIZE</h2>
+              <h2 class="resume-heading" id="resume-license-title">CERTIFICATES</h2>
               <dl class="resume-list">
-                <div><dt>2016</dt><dd>GTQ 그래픽기술자격 2급</dd></div>
-                <div><dt>2018</dt><dd>2종 보통 운전면허 (운전가능)</dd></div>
-                <div><dt>2019</dt><dd>GTQ 일러스트 3급</dd></div>
-                <div><dt>2019</dt><dd>MOS PowerPoint</dd></div>
-                <div><dt>2020</dt><dd>MOS Excel Expert</dd></div>
-                <div><dt>2020</dt><dd>ACU Autodesk Certified User</dd></div>
-                <div><dt>2023</dt><dd>실내건축기사</dd></div>
                 <div><dt>2026</dt><dd>건축도장기능사</dd></div>
+                <div><dt>2023</dt><dd>실내건축기사</dd></div>
+                <div><dt>2020</dt><dd>ACU Autodesk Certified User</dd></div>
+                <div><dt>2020</dt><dd>MOS Excel Expert</dd></div>
+                <div><dt>2019</dt><dd>MOS PowerPoint</dd></div>
+                <div><dt>2019</dt><dd>GTQ 일러스트 3급</dd></div>
+                <div><dt>2018</dt><dd>2종 보통 운전면허 (운전가능)</dd></div>
+                <div><dt>2016</dt><dd>GTQ 그래픽기술자격 2급</dd></div>
               </dl>
           </section>
 
           <section class="resume-group" aria-labelledby="resume-experience-title">
             <h2 class="resume-heading" id="resume-experience-title">EXPERIENCE</h2>
             <dl class="resume-list">
-              <div><dt>2018-22</dt><dd>디자인스타 미술학원 강사</dd></div>
-              <div><dt>2019</dt><dd>한바다식품 디자인부서 사원</dd></div>
-              <div><dt>2019-</dt><dd>쿠팡 배송 아르바이트</dd></div>
-              <div><dt>2022</dt><dd>건국대학교 졸업전시위원회 전시부 차장</dd></div>
-              <div><dt>2022</dt><dd>인테르니앤데코 공모전 참가</dd></div>
-              <div><dt>2023</dt><dd>T-FP, 금강SP 아르바이트</dd></div>
-              <div><dt>2023</dt><dd>KKJ 김경진 영어학원 조교</dd></div>
-              <div><dt>2023-24</dt><dd>웨링컴퍼니(무대) 스케치업 아르바이트</dd></div>
-              <div><dt>2025</dt><dd>카멜레온디자인</dd></div>
-              <div><dt>2025-26</dt><dd>스튜디오유원지</dd></div>
-              <div><dt>2026</dt><dd>국제기술교육원 인테리어 유럽미장 페인팅</dd></div>
-              <div><dt>2026</dt><dd>듀플라스터 유럽미장 실무 과정</dd></div>
               <div><dt>2026</dt><dd>수정인테리어기술전문학원 인테리어필름 실무 과정</dd></div>
+              <div><dt>2026</dt><dd>듀플라스터 유럽미장 실무 과정</dd></div>
+              <div><dt>2026</dt><dd>국제기술교육원 인테리어 유럽미장 페인팅</dd></div>
+              <div><dt>2025-26</dt><dd>스튜디오유원지</dd></div>
+              <div><dt>2025</dt><dd>카멜레온디자인</dd></div>
+              <div><dt>2023-24</dt><dd>웨링컴퍼니(무대) 스케치업 아르바이트</dd></div>
+              <div><dt>2023</dt><dd>KKJ 김경진 영어학원 조교</dd></div>
+              <div><dt>2023</dt><dd>T-FP, 금강SP 아르바이트</dd></div>
+              <div><dt>2022</dt><dd>인테르니앤데코 공모전 참가</dd></div>
+              <div><dt>2022</dt><dd>건국대학교 졸업전시위원회 전시부 차장</dd></div>
+              <div><dt>2019-</dt><dd>쿠팡 배송 아르바이트</dd></div>
+              <div><dt>2019</dt><dd>한바다식품 디자인부서 사원</dd></div>
+              <div><dt>2018-22</dt><dd>디자인스타 미술학원 강사</dd></div>
             </dl>
           </section>
 
@@ -162,7 +173,7 @@
               <span class="p3d-thumb"><img src="image/3D project/2022_보행갈증/thumb/보행갈증_5.jpg" alt="보행갈증 project" loading="lazy" decoding="async" /></span>
               <span class="p3d-card-title">2022 — 보행갈증</span>
             </button>
-            <button class="p3d-card" type="button" data-p3d-card data-title="시소소" data-meta="2024.10" data-layout="scroll" data-base="image/3D project/2024.10_시소소/web/" data-sections="B1 TEA ROOM::삼척스테이_1.jpg|삼척스테이_3.jpg|삼척스테이_4.jpg|삼척스테이_5.jpg|삼척스테이_6.jpg|삼척스테이_7.jpg|삼척스테이_8.jpg*|삼척스테이_9.jpg|삼척스테이_10.jpg*|삼척스테이_11.jpg|삼척스테이_12.jpg|삼척스테이_13.jpg*|삼척스테이_14.jpg|삼척스테이_15.jpg|삼척스테이_16.jpg|삼척스테이_17.jpg*;;FURNITURE — AMENITY BOX::어메니티박스.jpg;;FURNITURE — WINE TABLE::와인테이블_1.jpg|와인테이블_2.jpg;;DRAWINGS::241111_다도공간2_평면도.jpg|어메니티박스_평면.jpg|어메니티박스뚜껑_평면.jpg|와인테이블_도면.jpg">
+            <button class="p3d-card" type="button" data-p3d-card data-title="시소소" data-meta="2024.10" data-layout="scroll" data-base="image/3D project/2024.10_시소소/web/" data-sections="B1 TEA ROOM::삼척스테이_1.jpg|삼척스테이_3.jpg|삼척스테이_4.jpg|삼척스테이_5.jpg|삼척스테이_6.jpg|삼척스테이_7.jpg|삼척스테이_8.jpg*|삼척스테이_9.jpg|삼척스테이_10.jpg*|삼척스테이_11.jpg|삼척스테이_12.jpg|삼척스테이_13.jpg*|삼척스테이_14.jpg|삼척스테이_15.jpg|삼척스테이_16.jpg|삼척스테이_17.jpg*|241111_다도공간2_평면도.jpg;;FURNITURE — AMENITY BOX::어메니티박스.jpg|어메니티박스_평면.jpg|어메니티박스뚜껑_평면.jpg;;FURNITURE — WINE TABLE::와인테이블_1.jpg|와인테이블_2.jpg|와인테이블_도면.jpg">
               <span class="p3d-thumb"><img src="image/3D project/2024.10_시소소/thumb/삼척스테이_16.jpg" alt="시소소 project" loading="lazy" decoding="async" /></span>
               <span class="p3d-card-title">2024.10 &mdash; 시소소</span>
             </button>
@@ -170,15 +181,15 @@
               <span class="p3d-thumb"><img src="image/3D project/2024.11_감성돈/thumb/3안_1.jpg" alt="감성돈 project" loading="lazy" decoding="async" /></span>
               <span class="p3d-card-title">2024.11 &mdash; 감성돈</span>
             </button>
-            <button class="p3d-card" type="button" data-p3d-card data-title="THE MAGU" data-meta="2025.02" data-layout="scroll" data-base="image/3D project/2025.02_THE MAGU/web/" data-sections="A — EXTERIOR::A-1.jpg|A-2.jpg|A-3.jpg|A-4.jpg::slide;;A — B1F::A_1B_1.jpg*|A_1B_2.jpg|A_1B_3.jpg|A_1B_4.jpg|A_1B_5.jpg|A_1B_6.jpg|A_1B_7.jpg|A_1B_8.jpg|A_1B_9.jpg*|A_1B_10.jpg|A_1B_11.jpg;;A — 4F::A_4F_1.jpg|A_4F_2.jpg|A_4F_3.jpg|A_4F_4.jpg*|A_4F_5.jpg|A_4F_6.jpg*|A_4F_7.jpg;;C — EXTERIOR::C-1.jpg|C-2.jpg|C-3.jpg|C-4.jpg|C-5.jpg::slide;;C — 2F::C_2F_1.jpg|C_2F_2.jpg|C_2F_3.jpg*|C_2F_4.jpg|C_2F_5.jpg*|C_2F_6.jpg|C_2F_7.jpg|C_2F_8.jpg|C_2F_9.jpg;;C — 3F::C_3F_2.jpg*|C_3F_3.jpg|C_3F_4.jpg|C_3F_5.jpg*|C_3F_6.jpg|C_3F_7.jpg*|C_3F_8.jpg|C_3F_9.jpg|C_3F_10.jpg|C_3F_11.jpg|C_3F_12.jpg">
+            <button class="p3d-card" type="button" data-p3d-card data-title="THE MAGU" data-meta="2025.02" data-layout="scroll" data-base="image/3D project/2025.02_THE MAGU/web/" data-sections="A — EXTERIOR::A-1.jpg|A-2.jpg|A-3.jpg|A-4.jpg::slide;;A — B1F::A_1B_1.jpg*|A_1B_2.jpg|A_1B_3.jpg|A_1B_4.jpg|A_1B_5.jpg|A_1B_6.jpg|A_1B_7.jpg|A_1B_8.jpg|A_1B_9.jpg*|A_1B_10.jpg|A_1B_11.jpg#;;A — 4F::A_4F_1.jpg|A_4F_2.jpg|A_4F_3.jpg|A_4F_4.jpg*|A_4F_5.jpg|A_4F_6.jpg*|A_4F_7.jpg#;;C — EXTERIOR::C-1.jpg|C-2.jpg|C-3.jpg|C-4.jpg|C-5.jpg::slide;;C — 2F::C_2F_1.jpg|C_2F_2.jpg|C_2F_3.jpg*|C_2F_4.jpg|C_2F_5.jpg*|C_2F_6.jpg|C_2F_7.jpg|C_2F_8.jpg|C_2F_9.jpg#;;C — 3F::C_3F_2.jpg*|C_3F_3.jpg|C_3F_4.jpg|C_3F_5.jpg*|C_3F_6.jpg|C_3F_7.jpg*|C_3F_8.jpg|C_3F_9.jpg|C_3F_10.jpg|C_3F_11.jpg|C_3F_12.jpg#">
               <span class="p3d-thumb"><img src="image/3D project/2025.02_THE MAGU/thumb/C-5.jpg" alt="THE MAGU project" loading="lazy" decoding="async" /></span>
               <span class="p3d-card-title">2025.02 &mdash; THE MAGU</span>
             </button>
-            <button class="p3d-card" type="button" data-p3d-card data-title="가평펜션" data-meta="2026.01" data-images="image/3D project/2026.01_가평펜션/web/1.jpg|image/3D project/2026.01_가평펜션/web/2.jpg|image/3D project/2026.01_가평펜션/web/5.jpg|image/3D project/2026.01_가평펜션/web/6.jpg|image/3D project/2026.01_가평펜션/web/7.jpg|image/3D project/2026.01_가평펜션/web/8.jpg|image/3D project/2026.01_가평펜션/web/9.jpg|image/3D project/2026.01_가평펜션/web/10.jpg|image/3D project/2026.01_가평펜션/web/11.jpg|image/3D project/2026.01_가평펜션/web/12.jpg|image/3D project/2026.01_가평펜션/web/13.jpg|image/3D project/2026.01_가평펜션/web/14.jpg|image/3D project/2026.01_가평펜션/web/15.jpg|image/3D project/2026.01_가평펜션/web/16.jpg|image/3D project/2026.01_가평펜션/web/17.jpg|image/3D project/2026.01_가평펜션/web/18.jpg|image/3D project/2026.01_가평펜션/web/19.jpg|image/3D project/2026.01_가평펜션/web/20.jpg|image/3D project/2026.01_가평펜션/web/21.jpg|image/3D project/2026.01_가평펜션/web/22.jpg|image/3D project/2026.01_가평펜션/web/23.jpg|image/3D project/2026.01_가평펜션/web/24.jpg|image/3D project/2026.01_가평펜션/web/25.jpg|image/3D project/2026.01_가평펜션/web/26.jpg">
+            <button class="p3d-card" type="button" data-p3d-card data-title="가평펜션" data-meta="2026.01" data-images="image/3D project/2026.01_가평펜션/web/5.jpg|image/3D project/2026.01_가평펜션/web/6.jpg|image/3D project/2026.01_가평펜션/web/7.jpg|image/3D project/2026.01_가평펜션/web/8.jpg|image/3D project/2026.01_가평펜션/web/9.jpg|image/3D project/2026.01_가평펜션/web/10.jpg|image/3D project/2026.01_가평펜션/web/11.jpg|image/3D project/2026.01_가평펜션/web/12.jpg|image/3D project/2026.01_가평펜션/web/13.jpg|image/3D project/2026.01_가평펜션/web/14.jpg|image/3D project/2026.01_가평펜션/web/15.jpg|image/3D project/2026.01_가평펜션/web/16.jpg|image/3D project/2026.01_가평펜션/web/17.jpg|image/3D project/2026.01_가평펜션/web/18.jpg|image/3D project/2026.01_가평펜션/web/19.jpg|image/3D project/2026.01_가평펜션/web/1.jpg|image/3D project/2026.01_가평펜션/web/2.jpg|image/3D project/2026.01_가평펜션/web/20.jpg|image/3D project/2026.01_가평펜션/web/21.jpg|image/3D project/2026.01_가평펜션/web/22.jpg|image/3D project/2026.01_가평펜션/web/23.jpg|image/3D project/2026.01_가평펜션/web/24.jpg|image/3D project/2026.01_가평펜션/web/25.jpg|image/3D project/2026.01_가평펜션/web/26.jpg">
               <span class="p3d-thumb"><img src="image/3D project/2026.01_가평펜션/thumb/11.jpg" alt="가평펜션 project" loading="lazy" decoding="async" /></span>
               <span class="p3d-card-title">2026.01 &mdash; 가평펜션</span>
             </button>
-            <button class="p3d-card" type="button" data-p3d-card data-title="FTF" data-meta="2026.04" data-images="image/3D project/2026.04_FTF/web/260504_류베리_1안.jpg|image/3D project/2026.04_FTF/web/Enscape_2026-05-04-02-50-33.jpg|image/3D project/2026.04_FTF/web/Enscape_2026-05-04-02-56-41.jpg|image/3D project/2026.04_FTF/web/Enscape_2026-05-04-02-57-15.jpg|image/3D project/2026.04_FTF/web/Enscape_2026-05-04-02-58-06.jpg|image/3D project/2026.04_FTF/web/Enscape_2026-05-04-03-03-39.jpg|image/3D project/2026.04_FTF/web/260427_류베리_2안.jpg|image/3D project/2026.04_FTF/web/Enscape_2026-05-03-23-44-09.jpg|image/3D project/2026.04_FTF/web/Enscape_2026-05-03-23-47-23.jpg|image/3D project/2026.04_FTF/web/Enscape_2026-05-03-23-47-57.jpg|image/3D project/2026.04_FTF/web/Enscape_2026-05-03-23-49-00.jpg|image/3D project/2026.04_FTF/web/Enscape_2026-05-03-23-50-40.jpg|image/3D project/2026.04_FTF/web/Enscape_2026-05-03-23-54-19.jpg|image/3D project/2026.04_FTF/web/Enscape_2026-05-03-23-56-09.jpg">
+            <button class="p3d-card" type="button" data-p3d-card data-title="FTF" data-meta="2026.04" data-images="image/3D project/2026.04_FTF/web/Enscape_2026-05-04-02-50-33.jpg|image/3D project/2026.04_FTF/web/Enscape_2026-05-04-02-56-41.jpg|image/3D project/2026.04_FTF/web/Enscape_2026-05-04-02-57-15.jpg|image/3D project/2026.04_FTF/web/Enscape_2026-05-04-02-58-06.jpg|image/3D project/2026.04_FTF/web/Enscape_2026-05-04-03-03-39.jpg|image/3D project/2026.04_FTF/web/260504_류베리_1안.jpg|image/3D project/2026.04_FTF/web/Enscape_2026-05-03-23-44-09.jpg|image/3D project/2026.04_FTF/web/Enscape_2026-05-03-23-47-23.jpg|image/3D project/2026.04_FTF/web/Enscape_2026-05-03-23-47-57.jpg|image/3D project/2026.04_FTF/web/Enscape_2026-05-03-23-49-00.jpg|image/3D project/2026.04_FTF/web/Enscape_2026-05-03-23-50-40.jpg|image/3D project/2026.04_FTF/web/Enscape_2026-05-03-23-54-19.jpg|image/3D project/2026.04_FTF/web/Enscape_2026-05-03-23-56-09.jpg|image/3D project/2026.04_FTF/web/260427_류베리_2안.jpg">
               <span class="p3d-thumb"><img src="image/3D project/2026.04_FTF/thumb/Enscape_2026-05-04-03-03-39.jpg" alt="FTF project" loading="lazy" decoding="async" /></span>
               <span class="p3d-card-title">2026.04 &mdash; FTF</span>
             </button>
@@ -195,16 +206,13 @@
             <button class="p3d-text-button" type="button" data-p3d-back>INDEX</button>
             <p class="p3d-title" data-p3d-title></p>
             <p class="p3d-meta" data-p3d-meta></p>
+            <span class="p3d-count" data-p3d-count>01 / 01</span>
           </aside>
           <div class="p3d-stage" data-p3d-stage>
             <img class="p3d-main" data-p3d-main alt="" />
             <button class="p3d-hit p3d-hit-prev" type="button" data-p3d-prev aria-label="Previous image"></button>
             <button class="p3d-hit p3d-hit-next" type="button" data-p3d-next aria-label="Next image"></button>
           </div>
-          <aside class="p3d-side p3d-side-right">
-            <span data-p3d-count>01 / 01</span>
-            <button class="p3d-text-button" type="button" data-p3d-next-project>NEXT PROJECT &rarr;</button>
-          </aside>
           <div class="p3d-strip" data-p3d-strip></div>
         </article>
 
@@ -220,7 +228,6 @@
           <nav class="p3d-scroll-nav" aria-label="Project navigation">
             <button class="p3d-text-button" type="button" data-p3d-scroll-back>INDEX</button>
             <ol class="p3d-scroll-toc" data-p3d-scroll-toc></ol>
-            <button class="p3d-text-button" type="button" data-p3d-scroll-next>NEXT PROJECT &rarr;</button>
           </nav>
           <div class="p3d-scroll-parts" data-p3d-scroll-parts></div>
         </article>
@@ -251,7 +258,7 @@
                 data-detail-number="PROJECT 01 / 2026"
                 data-detail-title="MOTIVE STONE SERIES"
                 data-detail-description="A material study exploring aggregate, hand-applied texture, reflected light, and the changing depth of a plaster surface."
-                data-detail-images="image/plaster/261103_모티브스톤_1.png|image/plaster/261103_모티브스톤B_1.png"
+                data-detail-images="image/plaster/full/261103_모티브스톤_1.jpg|image/plaster/full/261103_모티브스톤B_1.jpg"
               >
                 <span class="project-thumb ratio-landscape">
                   <img src="image/plaster/thumb/261103_모티브스톤_2.jpg" alt="Motive Stone plaster series" width="2856" height="3492" decoding="async" />
@@ -259,27 +266,27 @@
                 <span class="project-card-title">01 MOTIVE STONE</span>
               </button>
 
-              <button class="project-card project-card-real" type="button" data-project-card="plaster-02" data-opens-detail data-preview-image="image/plaster/preview/260719_베네치안스타코_2.jpg" data-preview-title="VENETIAN STUCCO" data-preview-meta="260719 / PLASTER / 2026" data-detail-number="PROJECT 02 / 2026" data-detail-title="VENETIAN STUCCO" data-detail-description="A polished plaster study focused on depth, movement, subtle reflection, and layered Venetian stucco finishes." data-detail-images="image/plaster/260719_베네치안스타코_2.png|image/plaster/260719_베네치안스타코_1.png">
+              <button class="project-card project-card-real" type="button" data-project-card="plaster-02" data-opens-detail data-preview-image="image/plaster/preview/260719_베네치안스타코_2.jpg" data-preview-title="VENETIAN STUCCO" data-preview-meta="260719 / PLASTER / 2026" data-detail-number="PROJECT 02 / 2026" data-detail-title="VENETIAN STUCCO" data-detail-description="A polished plaster study focused on depth, movement, subtle reflection, and layered Venetian stucco finishes." data-detail-images="image/plaster/full/260719_베네치안스타코_2.jpg|image/plaster/full/260719_베네치안스타코_1.jpg">
                 <span class="project-thumb ratio-portrait"><img src="image/plaster/thumb/260719_베네치안스타코_2.jpg" alt="Venetian stucco plaster project" width="3486" height="5167" loading="lazy" decoding="async" /></span>
                 <span class="project-card-title">02 VENETIAN STUCCO</span>
               </button>
-              <button class="project-card project-card-real" type="button" data-project-card="plaster-03" data-opens-detail data-preview-image="image/plaster/preview/260718_스터코빈티지_1.jpg" data-preview-title="STUCCO VINTAGE" data-preview-meta="260718 / PLASTER / 2026" data-detail-number="PROJECT 03 / 2026" data-detail-title="STUCCO VINTAGE" data-detail-description="A vintage stucco surface study shaped through layered texture, tonal variation, and a softly weathered finish." data-detail-images="image/plaster/260718_스터코빈티지_1.png">
+              <button class="project-card project-card-real" type="button" data-project-card="plaster-03" data-opens-detail data-preview-image="image/plaster/preview/260718_스터코빈티지_1.jpg" data-preview-title="STUCCO VINTAGE" data-preview-meta="260718 / PLASTER / 2026" data-detail-number="PROJECT 03 / 2026" data-detail-title="STUCCO VINTAGE" data-detail-description="A vintage stucco surface study shaped through layered texture, tonal variation, and a softly weathered finish." data-detail-images="image/plaster/full/260718_스터코빈티지_1.jpg">
                 <span class="project-thumb ratio-wide"><img src="image/plaster/thumb/260718_스터코빈티지_1.jpg" alt="Stucco vintage plaster project" width="3396" height="4900" loading="lazy" decoding="async" /></span>
                 <span class="project-card-title">03 STUCCO VINTAGE</span>
               </button>
-              <button class="project-card project-card-real" type="button" data-project-card="plaster-04" data-opens-detail data-preview-image="image/plaster/preview/260705_루이스네이처_2.jpg" data-preview-title="LOUIS NATURE" data-preview-meta="260705 / PLASTER / 2026" data-detail-number="PROJECT 04 / 2026" data-detail-title="LOUIS NATURE" data-detail-description="A natural plaster composition balancing mineral color, broad movement, and a calm hand-worked surface." data-detail-images="image/plaster/260705_루이스네이처_2.png">
+              <button class="project-card project-card-real" type="button" data-project-card="plaster-04" data-opens-detail data-preview-image="image/plaster/preview/260705_루이스네이처_2.jpg" data-preview-title="LOUIS NATURE" data-preview-meta="260705 / PLASTER / 2026" data-detail-number="PROJECT 04 / 2026" data-detail-title="LOUIS NATURE" data-detail-description="A natural plaster composition balancing mineral color, broad movement, and a calm hand-worked surface." data-detail-images="image/plaster/full/260705_루이스네이처_2.jpg">
                 <span class="project-thumb ratio-square"><img src="image/plaster/thumb/260705_루이스네이처_2.jpg" alt="Louis Nature plaster project" width="3510" height="2220" loading="lazy" decoding="async" /></span>
                 <span class="project-card-title">04 LOUIS NATURE</span>
               </button>
-              <button class="project-card project-card-real" type="button" data-project-card="plaster-05" data-opens-detail data-preview-image="image/plaster/preview/260704_베네치안 플라스터_1.jpg" data-preview-title="VENETIAN PLASTER" data-preview-meta="260704 / PLASTER / 2026" data-detail-number="PROJECT 05 / 2026" data-detail-title="VENETIAN PLASTER" data-detail-description="A Venetian plaster finish exploring polished depth, subtle reflection, and continuous movement across the wall." data-detail-images="image/plaster/260704_베네치안 플라스터_1.png">
+              <button class="project-card project-card-real" type="button" data-project-card="plaster-05" data-opens-detail data-preview-image="image/plaster/preview/260704_베네치안 플라스터_1.jpg" data-preview-title="VENETIAN PLASTER" data-preview-meta="260704 / PLASTER / 2026" data-detail-number="PROJECT 05 / 2026" data-detail-title="VENETIAN PLASTER" data-detail-description="A Venetian plaster finish exploring polished depth, subtle reflection, and continuous movement across the wall." data-detail-images="image/plaster/full/260704_베네치안 플라스터_1.jpg">
                 <span class="project-thumb ratio-wide"><img src="image/plaster/thumb/260704_베네치안 플라스터_1.jpg" alt="Venetian plaster project" width="3900" height="2466" loading="lazy" decoding="async" /></span>
                 <span class="project-card-title">05 VENETIAN PLASTER</span>
               </button>
-              <button class="project-card project-card-real" type="button" data-project-card="plaster-06" data-opens-detail data-preview-image="image/plaster/preview/260627_석회접착미장재_1.jpg" data-preview-title="LIME PLASTER" data-preview-meta="260627 / PLASTER / 2026" data-detail-number="PROJECT 06 / 2026" data-detail-title="LIME PLASTER" data-detail-description="A lime-based plaster test focused on adhesion, mineral texture, and the soft variation created by manual application." data-detail-images="image/plaster/260627_석회접착미장재_1.png">
+              <button class="project-card project-card-real" type="button" data-project-card="plaster-06" data-opens-detail data-preview-image="image/plaster/preview/260627_석회접착미장재_1.jpg" data-preview-title="LIME PLASTER" data-preview-meta="260627 / PLASTER / 2026" data-detail-number="PROJECT 06 / 2026" data-detail-title="LIME PLASTER" data-detail-description="A lime-based plaster test focused on adhesion, mineral texture, and the soft variation created by manual application." data-detail-images="image/plaster/full/260627_석회접착미장재_1.jpg">
                 <span class="project-thumb ratio-square"><img src="image/plaster/thumb/260627_석회접착미장재_1.jpg" alt="Lime plaster project" width="2552" height="4072" loading="lazy" decoding="async" /></span>
                 <span class="project-card-title">06 LIME PLASTER</span>
               </button>
-              <button class="project-card project-card-real" type="button" data-project-card="plaster-07" data-opens-detail data-preview-image="image/plaster/preview/260615_바르다미장_2.jpg" data-preview-title="BARDA PLASTER" data-preview-meta="260615 / PLASTER / 2026" data-detail-number="PROJECT 07 / 2026" data-detail-title="BARDA PLASTER" data-detail-description="A hand-applied plaster study using restrained color and irregular movement to build a tactile architectural surface." data-detail-images="image/plaster/260615_바르다미장_2.png">
+              <button class="project-card project-card-real" type="button" data-project-card="plaster-07" data-opens-detail data-preview-image="image/plaster/preview/260615_바르다미장_2.jpg" data-preview-title="BARDA PLASTER" data-preview-meta="260615 / PLASTER / 2026" data-detail-number="PROJECT 07 / 2026" data-detail-title="BARDA PLASTER" data-detail-description="A hand-applied plaster study using restrained color and irregular movement to build a tactile architectural surface." data-detail-images="image/plaster/full/260615_바르다미장_2.jpg">
                 <span class="project-thumb ratio-portrait"><img src="image/plaster/thumb/260615_바르다미장_2.jpg" alt="Barda plaster project" width="2976" height="4400" loading="lazy" decoding="async" /></span>
                 <span class="project-card-title">07 BARDA PLASTER</span>
               </button>
@@ -329,8 +336,8 @@
 
           <div class="detail-gallery plaster-carousel" data-auto-carousel>
             <div class="carousel-track">
-              <figure class="carousel-slide"><img src="image/plaster/261103_모티브스톤_1.png" alt="Motive Stone series detail 1" width="2856" height="3492" loading="lazy" decoding="async" /></figure>
-              <figure class="carousel-slide"><img src="image/plaster/261103_모티브스톤B_1.png" alt="Motive Stone series detail 2" width="2856" height="3492" loading="lazy" decoding="async" /></figure>
+              <figure class="carousel-slide"><img src="image/plaster/full/261103_모티브스톤_1.jpg" alt="Motive Stone series detail 1" width="2856" height="3492" loading="lazy" decoding="async" /></figure>
+              <figure class="carousel-slide"><img src="image/plaster/full/261103_모티브스톤B_1.jpg" alt="Motive Stone series detail 2" width="2856" height="3492" loading="lazy" decoding="async" /></figure>
             </div>
             <button class="carousel-nav carousel-prev" type="button" data-carousel-prev aria-label="Previous image"></button>
             <button class="carousel-nav carousel-next" type="button" data-carousel-next aria-label="Next image"></button>
