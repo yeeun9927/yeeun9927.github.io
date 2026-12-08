@@ -1758,6 +1758,11 @@ h2 {
 .p3d-card:focus-visible .p3d-thumb img {
   transform: scale(1.03);
 }
+/* 메인컷만 올린 프로젝트(상세 준비 중): 클릭 안 되는 모양 */
+.p3d-card[data-pending] {
+  cursor: default;
+}
+
 .p3d-card-title {
   display: block;
   margin-top: 8px;
@@ -2225,4 +2230,44 @@ h2 {
   .p3d-slider {
     height: 56svh;
   }
+}
+
+/* 프로젝트 설명(이름 없는 첫 파트): 제목 대신 글 */
+.p3d-part-label.is-description:empty {
+  display: none;
+}
+
+.p3d-part-description {
+  max-width: 520px;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+/* 완성(after) ↔ 공사 전(before)이 같은 자리에서 번갈아: 한 줄 전체 */
+.p3d-row-fade {
+  grid-column: 1 / -1;
+}
+
+.p3d-fade {
+  position: relative;
+}
+
+.p3d-part-images .p3d-fade img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.p3d-part-images .p3d-fade .p3d-fade-before {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+
+.p3d-fade.is-before .p3d-fade-before {
+  opacity: 1;
 }

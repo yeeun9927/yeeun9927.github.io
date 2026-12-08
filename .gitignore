@@ -5,3 +5,11 @@
 !/image/3D project/*/web/**
 !/image/3D project/*/thumb/
 !/image/3D project/*/thumb/**
+
+# INTERIOR 원본(작업기 PDF 수백 MB 포함)은 올리지 않음. 사이트는 줄인 사본(web/, thumb/)만 사용
+/image/interior/**
+!/image/interior/*/
+!/image/interior/*/web/
+!/image/interior/*/web/**
+!/image/interior/*/thumb/
+!/image/interior/*/thumb/**

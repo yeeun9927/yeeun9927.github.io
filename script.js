@@ -765,9 +765,8 @@ function buildHomePile() {
 buildHomePile();
 
 // 3D PROJECT: 목록 → 상세(큰 이미지 슬라이드 + 하단 썸네일). 자동 넘김 간격은 PLASTER 상세와 같은 6초
-const p3dPage = document.querySelector("[data-p3d-page]");
-
-if (p3dPage) {
+// 3D PROJECT / INTERIOR 공통: 목록 → 상세(슬라이드형 또는 세로 스크롤형)
+document.querySelectorAll("[data-p3d-page]").forEach((p3dPage) => {
   const p3dDelay = 6000;
   const p3dCards = Array.from(p3dPage.querySelectorAll("[data-p3d-card]"));
   const p3dIndex = p3dPage.querySelector("[data-p3d-index]");
@@ -891,6 +890,32 @@ if (p3dPage) {
     return slider;
   }
 
+  // 같은 자리에서 완성 사진(after)과 공사 전 사진(before)이 번갈아 나타남
+  const p3dFadeAfter = 5000;
+  const p3dFadeBefore = 2000;
+
+  function p3dBuildFade(afterImage, beforeImage) {
+    const box = document.createElement("div");
+    let timer = null;
+    let showingBefore = false;
+
+    box.className = "p3d-fade";
+    afterImage.className = "p3d-fade-after";
+    beforeImage.className = "p3d-fade-before";
+    beforeImage.loading = "eager";
+
+    const next = () => {
+      showingBefore = !showingBefore;
+      box.classList.toggle("is-before", showingBefore);
+      timer = setTimeout(next, showingBefore ? p3dFadeBefore : p3dFadeAfter);
+    };
+    timer = setTimeout(next, p3dFadeAfter);
+    p3dSliderTimers.push(() => clearTimeout(timer));
+
+    box.append(afterImage, beforeImage);
+    return box;
+  }
+
   function p3dStopSliders() {
     p3dSliderTimers.forEach((stop) => stop());
     p3dSliderTimers = [];
@@ -909,7 +934,8 @@ if (p3dPage) {
         return {
           label: label.trim(),
           mode: mode.trim(),
-          images: names.map((name) => base + name.replace(/[*#]$/, "")),
+          // "A.jpg>B.jpg" = A(완성)가 보이다가 B(공사 전)로 잠깐 바뀌는 한 칸
+          images: names.map((name) => name.replace(/[*#]$/, "").split(">").map((one) => base + one).join(">")),
           wide: marked("*"),
           plans: marked("#"),
         };
@@ -933,8 +959,20 @@ if (p3dPage) {
       section.className = "p3d-part";
       section.id = `p3d-part-${number}`;
       label.className = "p3d-part-label";
-      label.innerHTML = `<span class="p3d-part-num">${number}</span><h3></h3><span class="p3d-part-count">${pad(part.images.length)} IMAGES</span>`;
-      label.querySelector("h3").textContent = part.label;
+      if (part.label) {
+        label.innerHTML = `<span class="p3d-part-num">${number}</span><h3></h3>`;
+        label.querySelector("h3").textContent = part.label;
+      } else {
+        // 이름 없는 파트(포카벨로 첫 파트 등): 제목 대신 프로젝트 설명(data-description)
+        const description = (card.dataset.description || "").trim();
+        label.classList.add("is-description");
+        if (description) {
+          const text = document.createElement("p");
+          text.className = "p3d-part-description";
+          text.textContent = description;
+          label.append(text);
+        }
+      }
 
       const makeImage = (path, index) => {
         const image = document.createElement("img");
@@ -955,7 +993,7 @@ if (p3dPage) {
       grid.className = "p3d-part-images";
       const rows = [];
       // 사진이 몇 장 안 되는 파트는 크게 넣지 않음: 두 장씩, 남는 한 장도 화면 반 크기
-      const normalCount = part.images.filter((path) => !part.wide.has(path) && !part.plans.has(path) && !isDrawing(path)).length;
+      const normalCount = part.images.filter((path) => !path.includes(">") && !part.wide.has(path) && !part.plans.has(path) && !isDrawing(path)).length;
       const isFew = normalCount <= 3;
       section.classList.toggle("is-few", isFew);
       const flow = isFew ? ["pair"] : p3dFlows[partIndex % p3dFlows.length];
@@ -982,6 +1020,16 @@ if (p3dPage) {
 
       part.images.forEach((path, index) => {
         const figure = document.createElement("figure");
+
+        if (path.includes(">")) {
+          // 완성(after) 5초 → 공사 전(before) 2초 → 반복
+          const [afterPath, beforePath] = path.split(">");
+          figure.append(p3dBuildFade(makeImage(afterPath, index), makeImage(beforePath, index)));
+          flushWaiting();
+          rows.push({ type: "fade", items: [figure] });
+          return;
+        }
+
         figure.append(makeImage(path, index));
 
         if (part.wide.has(path)) {
@@ -1023,7 +1071,7 @@ if (p3dPage) {
       const link = document.createElement("button");
       link.type = "button";
       link.className = "p3d-text-button";
-      link.textContent = `${pad(partIndex + 1)} ${part.label}`;
+      link.textContent = part.label ? `${pad(partIndex + 1)} ${part.label}` : (card.dataset.title || "");
       link.addEventListener("click", () => sections[partIndex].scrollIntoView({ behavior: "smooth" }));
       item.append(link);
       return item;
@@ -1036,6 +1084,11 @@ if (p3dPage) {
   }
 
   function p3dOpen(card) {
+    // 상세 사진이 아직 없는 프로젝트(메인컷만 올린 것)는 열지 않음
+    if (card.hasAttribute("data-pending")) {
+      return;
+    }
+
     p3dStop();
 
     if (card.dataset.layout === "scroll") {
@@ -1120,4 +1173,4 @@ if (p3dPage) {
 
   // 다른 페이지로 가거나 메뉴에서 3D PROJECT를 다시 누르면 목록으로
   portfolioControllers.set(p3dPage.dataset.page, { closeDetail: p3dClose });
-}
+});
