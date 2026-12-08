@@ -923,6 +923,7 @@ document.querySelectorAll("[data-p3d-page]").forEach((p3dPage) => {
 
   function p3dOpenScroll(card) {
     p3dStopSliders();
+    const showNumbers = !p3dPage.hasAttribute("data-no-part-numbers");
     const base = card.dataset.base || "";
     const parts = (card.dataset.sections || "")
       .split(";;")
@@ -935,7 +936,8 @@ document.querySelectorAll("[data-p3d-page]").forEach((p3dPage) => {
           label: label.trim(),
           mode: mode.trim(),
           // "A.jpg>B.jpg" = A(완성)가 보이다가 B(공사 전)로 잠깐 바뀌는 한 칸
-          images: names.map((name) => name.replace(/[*#]$/, "").split(">").map((one) => base + one).join(">")),
+          // "---" = 묶음 나눔(예: 라메종드마리 a/b/c동). 화면엔 표시 없이, 다른 묶음끼리 한 줄에 섞이지 않게만 함
+          images: names.map((name) => (name === "---" ? name : name.replace(/[*#]$/, "").split(">").map((one) => base + one).join(">"))),
           wide: marked("*"),
           plans: marked("#"),
         };
@@ -960,7 +962,8 @@ document.querySelectorAll("[data-p3d-page]").forEach((p3dPage) => {
       section.id = `p3d-part-${number}`;
       label.className = "p3d-part-label";
       if (part.label) {
-        label.innerHTML = `<span class="p3d-part-num">${number}</span><h3></h3>`;
+        // INTERIOR(data-no-part-numbers)는 파트 번호(02 등) 없이 이름만
+        label.innerHTML = showNumbers ? `<span class="p3d-part-num">${number}</span><h3></h3>` : "<h3></h3>";
         label.querySelector("h3").textContent = part.label;
       } else {
         // 이름 없는 파트(포카벨로 첫 파트 등): 제목 대신 프로젝트 설명(data-description)
@@ -976,6 +979,12 @@ document.querySelectorAll("[data-p3d-page]").forEach((p3dPage) => {
 
       const makeImage = (path, index) => {
         const image = document.createElement("img");
+        // 세로 사진 표시(크게 보이게 CSS에서 높이 제한을 넉넉히)
+        image.addEventListener("load", () => {
+          const portrait = image.naturalHeight > image.naturalWidth;
+          image.classList.toggle("is-portrait", portrait);
+          image.closest(".p3d-pair")?.classList.toggle("has-portrait", !!image.closest(".p3d-pair").querySelector("img.is-portrait"));
+        });
         image.src = path;
         image.alt = `${part.label} ${index + 1}`;
         image.loading = "lazy";
@@ -993,7 +1002,7 @@ document.querySelectorAll("[data-p3d-page]").forEach((p3dPage) => {
       grid.className = "p3d-part-images";
       const rows = [];
       // 사진이 몇 장 안 되는 파트는 크게 넣지 않음: 두 장씩, 남는 한 장도 화면 반 크기
-      const normalCount = part.images.filter((path) => !path.includes(">") && !part.wide.has(path) && !part.plans.has(path) && !isDrawing(path)).length;
+      const normalCount = part.images.filter((path) => path !== "---" && !path.includes(">") && !part.wide.has(path) && !part.plans.has(path) && !isDrawing(path)).length;
       const isFew = normalCount <= 3;
       section.classList.toggle("is-few", isFew);
       const flow = isFew ? ["pair"] : p3dFlows[partIndex % p3dFlows.length];
@@ -1019,6 +1028,11 @@ document.querySelectorAll("[data-p3d-page]").forEach((p3dPage) => {
       };
 
       part.images.forEach((path, index) => {
+        if (path === "---") {
+          flushWaiting();
+          return;
+        }
+
         const figure = document.createElement("figure");
 
         if (path.includes(">")) {
@@ -1055,6 +1069,32 @@ document.querySelectorAll("[data-p3d-page]").forEach((p3dPage) => {
       rows.forEach((row, rowIndex) => {
         const gap = rowIndex === 0 ? 0 : p3dRowGaps[(rowIndex * 3 + partIndex * 5) % p3dRowGaps.length];
 
+        if (row.type === "pair-full") {
+          // 두 장 줄: 사진을 자르지 않고 원래 비율 그대로, 높이만 맞춰 나란히
+          // (각 사진 폭 = 가로세로 비율만큼, 높이는 화면 안에 들어오게)
+          const pairBox = document.createElement("div");
+          pairBox.className = "p3d-pair";
+          pairBox.style.setProperty("--row-gap", gap);
+          const update = () => {
+            let sum = 0;
+            row.items.forEach((figure) => {
+              const image = figure.querySelector("img");
+              const ratio = image.naturalWidth && image.naturalHeight ? image.naturalWidth / image.naturalHeight : 1.5;
+              figure.style.flexGrow = ratio;
+              sum += ratio;
+            });
+            pairBox.style.setProperty("--ratio-sum", sum);
+          };
+          row.items.forEach((figure) => {
+            figure.className = "p3d-pair-item";
+            figure.querySelector("img").addEventListener("load", update);
+            pairBox.append(figure);
+          });
+          update();
+          grid.append(pairBox);
+          return;
+        }
+
         row.items.forEach((figure, itemIndex) => {
           figure.className = `p3d-row-${row.type} p3d-slot-${itemIndex + 1}`;
           figure.style.setProperty("--row-gap", gap);
@@ -1071,7 +1111,7 @@ document.querySelectorAll("[data-p3d-page]").forEach((p3dPage) => {
       const link = document.createElement("button");
       link.type = "button";
       link.className = "p3d-text-button";
-      link.textContent = part.label ? `${pad(partIndex + 1)} ${part.label}` : (card.dataset.title || "");
+      link.textContent = part.label ? (showNumbers ? `${pad(partIndex + 1)} ${part.label}` : part.label) : (card.dataset.title || "");
       link.addEventListener("click", () => sections[partIndex].scrollIntoView({ behavior: "smooth" }));
       item.append(link);
       return item;

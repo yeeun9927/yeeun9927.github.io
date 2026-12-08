@@ -2120,36 +2120,68 @@ h2 {
 }
 
 /* 두 장 줄: 같은 비율로 맞춰 높이가 가지런하게 */
-[class*="p3d-row-pair"] img {
-  aspect-ratio: 3 / 2;
-  height: auto;
-  object-fit: cover;
+/* 사진은 자르지 않고 원래 비율 그대로, 화면 높이 안에 들어오게 */
+.p3d-part {
+  --fit-h: calc(100vh - 140px);
 }
 
-.p3d-row-pair-full.p3d-slot-1 { grid-column: 1 / span 6; }
-.p3d-row-pair-full.p3d-slot-2 { grid-column: 7 / span 6; }
+/* 두 장 줄: 높이를 맞춰 나란히 (각 사진 폭은 가로세로 비율만큼, script.js가 계산) */
+.p3d-pair {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(10px, 1.4vw, 22px);
+  width: 100%;
+  max-width: calc(var(--ratio-sum, 3) * var(--fit-h) + clamp(10px, 1.4vw, 22px));
+  margin: calc(var(--row-gap, 0) * 1px) auto 0;
+}
 
-/* 한 장 줄: 왼쪽에만 또는 오른쪽에만 (원래 비율, 화면 폭의 약 60%) */
+.p3d-part-images .p3d-pair-item {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+}
+
+/* 한 장 줄: 왼쪽에만 또는 오른쪽에만 */
 .p3d-row-single-left { grid-column: 1 / span 7; }
 .p3d-row-single-right { grid-column: 6 / span 7; }
 .p3d-part.is-few .p3d-row-single-left { grid-column: 1 / span 6; }
 .p3d-part.is-few .p3d-row-single-right { grid-column: 7 / span 6; }
 
-/* 평면도·도면: 다른 사진 없이 따로 한 줄, 크게 */
+/* 평면도·도면: 다른 사진 없이 따로 한 줄 */
 .p3d-row-plan {
   grid-column: 1 / -1;
 }
 
-/* THE MAGU 평면도: 따로 한 줄, 두 장 줄의 사진 한 장과 같은 폭으로 가운데 */
+/* THE MAGU 평면도: 따로 한 줄, 일반 사진 크기로 가운데 */
 .p3d-row-plan-normal {
   grid-column: 4 / span 6;
 }
 
-/* 지정한 큰 사진·도면: 띠의 좌우 끝까지 */
+/* 지정한 큰 사진: 한 줄 전체 (좌우 여백은 남김) */
 .p3d-row-wide {
   grid-column: 1 / -1;
-  margin-right: calc(var(--part-pad) * -1) !important;
-  margin-left: calc(var(--part-pad) * -1) !important;
+}
+
+/* 한 장짜리 줄은 원래 비율 그대로, 화면 높이를 넘지 않게 */
+.p3d-part-images .p3d-row-single-left img,
+.p3d-part-images .p3d-row-single-right img,
+.p3d-part-images .p3d-row-wide img,
+.p3d-part-images .p3d-row-plan img,
+.p3d-part-images .p3d-row-plan-normal img {
+  width: auto;
+  max-width: 100%;
+  max-height: var(--fit-h);
+}
+
+.p3d-part-images .p3d-row-single-right img {
+  margin-left: auto;
+}
+
+.p3d-part-images .p3d-row-wide img,
+.p3d-part-images .p3d-row-plan img,
+.p3d-part-images .p3d-row-plan-normal img {
+  margin: 0 auto;
 }
 /* 흰 건물이 잘 보이도록 회색 바탕 (사진의 흰 배경은 곱하기로 회색에 녹임) */
 .p3d-slider {
@@ -2251,18 +2283,27 @@ h2 {
 
 .p3d-fade {
   position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
 }
 
 .p3d-part-images .p3d-fade img {
   display: block;
-  width: 100%;
+  width: auto;
+  max-width: 100%;
   height: auto;
+  max-height: var(--fit-h);
 }
 
 .p3d-part-images .p3d-fade .p3d-fade-before {
+  /* 공사 전 사진은 완성 사진 틀에 꽉 맞춰 잘라서 보여줌 */
   position: absolute;
   inset: 0;
+  width: 100%;
+  max-width: none;
   height: 100%;
+  max-height: none;
   object-fit: cover;
   opacity: 0;
   transition: opacity 600ms ease;
@@ -2270,4 +2311,28 @@ h2 {
 
 .p3d-fade.is-before .p3d-fade-before {
   opacity: 1;
+}
+
+@media (max-width: 820px) {
+  /* 모바일: 두 장 줄도 한 장씩 세로로 */
+  .p3d-pair {
+    flex-direction: column;
+    max-width: none;
+    gap: 14px;
+    margin-top: calc(var(--row-gap, 0) * 0.4px + 14px);
+  }
+
+  .p3d-part-images .p3d-pair-item {
+    flex: none;
+    width: 100%;
+  }
+}
+
+/* 세로 사진은 화면 높이 제한 없이 크게 (화면 밖으로 넘어가도 됨, 폭에 맞춰 커짐) */
+.p3d-part-images img.is-portrait {
+  max-height: none !important;
+}
+
+.p3d-pair.has-portrait {
+  max-width: none;
 }
