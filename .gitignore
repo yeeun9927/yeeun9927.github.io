@@ -13,3 +13,6 @@
 !/image/interior/*/web/**
 !/image/interior/*/thumb/
 !/image/interior/*/thumb/**
+
+# 사진 사본 만드는 내 컴퓨터용 도구 (사이트에 올리지 않음)
+/tools/
