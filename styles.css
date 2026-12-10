@@ -2276,37 +2276,97 @@ h2 {
   line-height: 1.7;
 }
 
-/* 매칭 사진 묶음: 첫 사진 자리에서 매칭 사진들이 차례로 나타남 (매칭 사진은 첫 사진 틀에 맞춰 잘림) */
+/* 매칭 사진 묶음: 첫 사진 크기의 틀 안에서 좌우로 넘어가는 슬라이드 (매칭 사진은 틀에 맞춰 잘림) */
 .p3d-fade {
   position: relative;
   width: fit-content;
   max-width: 100%;
 }
 
-.p3d-part-images .p3d-fade img {
+/* 첫 사진은 틀 크기만 잡아주고 실제로는 슬라이드가 보임 */
+.p3d-part-images .p3d-fade img.p3d-fade-main {
   display: block;
   width: auto;
   max-width: 100%;
   height: auto;
   max-height: var(--fit-h);
+  visibility: hidden;
 }
 
-.p3d-part-images .p3d-fade .p3d-fade-layer {
+.p3d-fade-view {
   position: absolute;
   inset: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.p3d-fade-view::-webkit-scrollbar {
+  display: none;
+}
+
+.p3d-fade-strip {
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+
+.p3d-part-images .p3d-fade img.p3d-fade-slide {
+  flex: 0 0 100%;
   width: 100%;
   max-width: none;
   height: 100%;
-  max-height: none;
+  max-height: none !important;
   object-fit: cover;
-  opacity: 0;
-  transition: opacity 600ms ease;
+  scroll-snap-align: start;
 }
 
-.p3d-part-images .p3d-fade .p3d-fade-layer.is-shown {
-  opacity: 1;
+/* 오른쪽 아래 장수 표시 (지정컬러 박스) */
+.p3d-fade-count {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 2;
+  padding: 2px 5px;
+  color: #fff;
+  background: var(--accent);
+  font-family: Arial, "Helvetica Neue", sans-serif;
+  font-size: 8.8px;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  pointer-events: none;
 }
 
+/* 왼쪽 절반 = 이전, 오른쪽 절반 = 다음 */
+.p3d-fade-hit {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 50%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.p3d-fade-prev {
+  left: 0;
+  cursor: w-resize;
+}
+
+.p3d-fade-next {
+  right: 0;
+  cursor: e-resize;
+}
+
+/* 터치 화면: 클릭 영역 대신 손가락으로 밀어서 넘김 */
+@media (hover: none) {
+  .p3d-fade-hit {
+    display: none;
+  }
+}
 /* 줄 종류별 위치 */
 .p3d-row-single-right .p3d-fade {
   margin-left: auto;

@@ -890,33 +890,111 @@ document.querySelectorAll("[data-p3d-page]").forEach((p3dPage) => {
     return slider;
   }
 
-  // 매칭 사진: 같은 자리에서 첫 사진(기준) 2초 → 매칭된 사진들 각 1초 → 반복
-  // 예) 완성(after) → 공사 전(before) → 렌더링 / 렌더링 → 공사 전
-  const p3dFadeMain = 2000;
-  const p3dFadeLayer = 1000;
+  // 매칭 사진: 첫 사진 크기의 틀 안에서 좌우로 넘어가는 작은 슬라이드 (매칭 사진은 틀에 맞춰 잘림)
+  // - 3초마다 다음 사진, 마우스를 올려 둔 동안은 멈춤
+  // - 틀 왼쪽/오른쪽 절반 클릭, 휴대폰·트랙패드는 밀어서 넘김
+  // - 오른쪽 아래에 "1 / 3" 장수 표시
+  const p3dMatchDelay = 3000;
 
   function p3dBuildFade(images) {
     const box = document.createElement("div");
-    const [mainImage, ...layers] = images;
-    let current = 0;
+    const view = document.createElement("div");
+    const strip = document.createElement("div");
+    const counter = document.createElement("span");
+    const [sizer] = images;
+    // 마지막 다음에 첫 사진 복제본을 붙여서 끊김 없이 처음으로 돌아감
+    const slides = [...images.map((image) => image.cloneNode(true)), images[0].cloneNode(true)];
+    const count = images.length;
     let timer = null;
+    let hovering = false;
+    let settleTimer = null;
 
     box.className = "p3d-fade";
-    mainImage.classList.add("p3d-fade-main");
-    layers.forEach((layer) => {
-      layer.classList.add("p3d-fade-layer");
-      layer.loading = "eager";
+    sizer.classList.add("p3d-fade-main");
+    view.className = "p3d-fade-view";
+    strip.className = "p3d-fade-strip";
+    counter.className = "p3d-fade-count";
+    slides.forEach((slide) => {
+      slide.className = "p3d-fade-slide";
+      slide.loading = "eager";
+      slide.removeAttribute("width");
+      slide.removeAttribute("height");
     });
+    strip.append(...slides);
+    view.append(strip);
 
-    const next = () => {
-      current = (current + 1) % images.length;
-      layers.forEach((layer, index) => layer.classList.toggle("is-shown", index + 1 === current));
-      timer = setTimeout(next, current === 0 ? p3dFadeMain : p3dFadeLayer);
+    const position = () => (view.clientWidth ? Math.round(view.scrollLeft / view.clientWidth) : 0);
+    const showCount = (index = position()) => {
+      counter.textContent = `${(((index % count) + count) % count) + 1} / ${count}`;
     };
-    timer = setTimeout(next, p3dFadeMain);
-    p3dSliderTimers.push(() => clearTimeout(timer));
+    const jump = (index) => {
+      view.scrollTo({ left: index * view.clientWidth, behavior: "auto" });
+    };
+    const slideTo = (index) => {
+      view.scrollTo({ left: index * view.clientWidth, behavior: "smooth" });
+    };
 
-    box.append(...images);
+    const go = (step) => {
+      let index = position();
+      // 맨 끝 복제본에 있으면 진짜 첫 사진으로 먼저 옮김
+      if (index >= count) {
+        index = 0;
+        jump(0);
+      }
+      if (index === 0 && step < 0) {
+        index = count;
+        jump(count);
+      }
+      slideTo(index + step);
+      showCount(index + step);
+    };
+
+    // 스크롤이 멈추면: 복제본이면 첫 사진으로 바꿔치기, 장수 표시 갱신
+    view.addEventListener("scroll", () => {
+      showCount(position());
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(() => {
+        if (position() >= count) {
+          jump(0);
+        }
+        showCount(position());
+      }, 120);
+    }, { passive: true });
+
+    const restart = () => {
+      clearInterval(timer);
+      if (!hovering) {
+        timer = setInterval(() => go(1), p3dMatchDelay);
+      }
+    };
+    box.addEventListener("mouseenter", () => {
+      hovering = true;
+      clearInterval(timer);
+    });
+    box.addEventListener("mouseleave", () => {
+      hovering = false;
+      restart();
+    });
+    // 손가락으로 밀었을 때도 2초 타이머를 처음부터
+    box.addEventListener("touchend", restart, { passive: true });
+
+    const makeHit = (side, step) => {
+      const hit = document.createElement("button");
+      hit.type = "button";
+      hit.className = `p3d-fade-hit p3d-fade-${side}`;
+      hit.setAttribute("aria-label", step < 0 ? "Previous image" : "Next image");
+      hit.addEventListener("click", () => {
+        go(step);
+        restart();
+      });
+      return hit;
+    };
+
+    restart();
+    p3dSliderTimers.push(() => clearInterval(timer));
+
+    box.append(sizer, view, makeHit("prev", -1), makeHit("next", 1), counter);
+    showCount();
     return box;
   }
   function p3dStopSliders() {
