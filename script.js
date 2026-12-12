@@ -896,6 +896,7 @@ document.querySelectorAll("[data-p3d-page]").forEach((p3dPage) => {
   // - 오른쪽 아래에 "1 / 3" 장수 표시
   const p3dMatchDelay = 3000;
 
+
   function p3dBuildFade(images) {
     const box = document.createElement("div");
     const view = document.createElement("div");
@@ -961,22 +962,42 @@ document.querySelectorAll("[data-p3d-page]").forEach((p3dPage) => {
       }, 120);
     }, { passive: true });
 
-    const restart = () => {
+    let onScreen = false;
+    let firstTimer = null;
+    // firstDelay: 처음 화면에 보였을 때 첫 사진이 머무는 시간 (평소의 절반)
+    const restart = (firstDelay = p3dMatchDelay) => {
       clearInterval(timer);
-      if (!hovering) {
-        timer = setInterval(() => go(1), p3dMatchDelay);
+      clearTimeout(firstTimer);
+      if (!hovering && onScreen) {
+        firstTimer = setTimeout(() => {
+          go(1);
+          timer = setInterval(() => go(1), p3dMatchDelay);
+        }, firstDelay);
       }
     };
+
+    // 처음 화면에 보일 때(40% 이상)는 첫 사진에서 잠깐(1.5초) 머문 뒤 시작, 그 뒤로는 스크롤 중이든 화면 밖이든 계속 자동으로 넘어감
+    const watcher = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.intersectionRatio >= 0.4 && !onScreen) {
+          onScreen = true;
+          restart(p3dMatchDelay / 2);
+          watcher.disconnect();
+        }
+      });
+    }, { threshold: [0, 0.4] });
+    watcher.observe(box);
     box.addEventListener("mouseenter", () => {
       hovering = true;
       clearInterval(timer);
+      clearTimeout(firstTimer);
     });
     box.addEventListener("mouseleave", () => {
       hovering = false;
       restart();
     });
     // 손가락으로 밀었을 때도 2초 타이머를 처음부터
-    box.addEventListener("touchend", restart, { passive: true });
+    box.addEventListener("touchend", () => restart(), { passive: true });
 
     const makeHit = (side, step) => {
       const hit = document.createElement("button");
@@ -990,8 +1011,11 @@ document.querySelectorAll("[data-p3d-page]").forEach((p3dPage) => {
       return hit;
     };
 
-    restart();
-    p3dSliderTimers.push(() => clearInterval(timer));
+    p3dSliderTimers.push(() => {
+      clearInterval(timer);
+      clearTimeout(firstTimer);
+      watcher.disconnect();
+    });
 
     box.append(sizer, view, makeHit("prev", -1), makeHit("next", 1), counter);
     showCount();
@@ -1064,7 +1088,9 @@ document.querySelectorAll("[data-p3d-page]").forEach((p3dPage) => {
         image.addEventListener("load", () => {
           const portrait = image.naturalHeight > image.naturalWidth;
           image.classList.toggle("is-portrait", portrait);
-          image.closest(".p3d-pair")?.classList.toggle("has-portrait", !!image.closest(".p3d-pair").querySelector("img.is-portrait"));
+          const pair = image.closest(".p3d-pair");
+          // 매칭 슬라이드가 들어간 두 장 줄은 세로 사진이 있어도 화면 높이 안으로 (높이를 서로 맞추기 위해)
+          pair?.classList.toggle("has-portrait", !pair.querySelector(".p3d-fade") && !!pair.querySelector("img.is-portrait"));
         });
         image.src = path;
         image.alt = `${part.label} ${index + 1}`;
